@@ -80,7 +80,7 @@
                     <p id="nav-nama-user" class="text-sm font-semibold text-slate-700">-</p>
                     <p id="nav-role-user" class="text-xs text-slate-400 capitalize">-</p>
                 </div>
-                <img id="nav-profile-img" src="https://via.placeholder.com/40" alt="Avatar" class="h-10 w-10 rounded-full object-cover border border-slate-200">
+                <img id="nav-profile-img" src="https://via.placeholder.com/40" alt="Avatar" class="h-10 w-10 rounded-full object-cover object-top border border-slate-200">
                 <button onclick="bukaModalLogout()" class="text-slate-400 hover:text-rose-600 transition-colors p-2" title="Keluar"><i class="fa-solid fa-right-from-bracket text-xl"></i></button>
             </div>
         </div>
@@ -119,8 +119,8 @@
                 
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col items-center text-center">
                     <div class="relative group">
-                        <img id="profile-img" src="https://via.placeholder.com/300x400" alt="Profil" class="w-28 h-36 rounded-xl object-cover border-4 border-slate-100 shadow-sm">
-                        <label class="absolute -bottom-2 -right-2 bg-blue-600 text-white p-2 rounded-full cursor-pointer shadow hover:bg-blue-700 transition-all text-xs" title="Ganti Foto Profil">
+                        <img id="profile-img" src="https://via.placeholder.com/150" alt="Profil" class="h-32 w-32 rounded-full object-cover object-top border-4 border-slate-100 shadow-sm">
+                        <label class="absolute bottom-1 right-1 bg-blue-600 text-white p-2 rounded-full cursor-pointer shadow hover:bg-blue-700 transition-all text-xs" title="Ganti Foto Profil">
                             <i class="fa fa-camera"></i>
                             <input type="file" id="input-foto-profil" class="hidden" accept="image/*" onchange="updateFotoProfil(this)">
                         </label>
@@ -503,7 +503,7 @@
                 document.getElementById('profile-img').src = cachedFoto;
                 document.getElementById('nav-profile-img').src = cachedFoto;
             } else {
-                document.getElementById('profile-img').src = "https://via.placeholder.com/300x400";
+                document.getElementById('profile-img').src = "https://via.placeholder.com/150";
                 document.getElementById('nav-profile-img').src = "https://via.placeholder.com/40";
             }
 
@@ -579,25 +579,16 @@
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
                     const ctx = canvas.getContext('2d');
-                    const OUTPUT_WIDTH = 300;
-                    const OUTPUT_HEIGHT = 400;
-                    const targetRatio = OUTPUT_WIDTH / OUTPUT_HEIGHT;
-                    const imgRatio = img.width / img.height;
+                    const OUTPUT_SIZE = 300;
+                    const side = Math.min(img.width, img.height);
+                    const sx = (img.width - side) / 2;
+                    const sy = (img.height - side) / 2;
 
-                    let sx = 0, sy = 0, sWidth = img.width, sHeight = img.height;
-                    if (imgRatio > targetRatio) {
-                        sWidth = img.height * targetRatio;
-                        sx = (img.width - sWidth) / 2;
-                    } else if (imgRatio < targetRatio) {
-                        sHeight = img.width / targetRatio;
-                        sy = (img.height - sHeight) / 2;
-                    }
-
-                    canvas.width = OUTPUT_WIDTH;
-                    canvas.height = OUTPUT_HEIGHT;
-                    ctx.drawImage(img, sx, sy, sWidth, sHeight, 0, 0, OUTPUT_WIDTH, OUTPUT_HEIGHT);
+                    canvas.width = OUTPUT_SIZE;
+                    canvas.height = OUTPUT_SIZE;
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, OUTPUT_SIZE, OUTPUT_SIZE);
                     
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.85);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
                     document.getElementById('profile-img').src = compressedBase64;
                     document.getElementById('nav-profile-img').src = compressedBase64;
 
@@ -608,7 +599,7 @@
                     .then(res => res.json())
                     .then(res => {
                         if (res.status === "Sukses") {
-                            tampilkanDialog('sukses', 'Berhasil', 'Foto profil 3x4 berhasil tersimpan di akun Anda!');
+                            tampilkanDialog('sukses', 'Berhasil', 'Foto profil berhasil tersimpan di akun Anda!');
                             localStorage.setItem('sekarsa_foto_' + loggedInUser, compressedBase64);
                             loadProfil(); 
                         } else { tampilkanDialog('gagal', 'Gagal Update', res.message); }
